@@ -1,0 +1,17 @@
+[Unit]
+Description=Home Assistant server
+
+[Container]
+Image={{ home_asistant_image }}
+ContainerName=home_asistant_server
+Pod=home_asistant.pod
+EnvironmentFile=%h/.config/home_asistant.env
+Volume={{ home_asistant_data_dir }}:/config:Z
+Volume=/etc/localtime:/etc/localtime:ro
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

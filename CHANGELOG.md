@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-18
+
+## Added
+- static ip configuration
+- homelab local service
+- wcsStudio loads db backup on initialization
+
 ## [1.0.0] - 2026-11-09
 
 ## Added 

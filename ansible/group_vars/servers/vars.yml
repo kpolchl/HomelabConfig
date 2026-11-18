@@ -1,3 +1,7 @@
+common_static_ip: "{{ vault_common_static_ip }}"
+common_default_gateway: "{{ vault_common_default_gateway }}"
+
+
 nextserwewusik_address: "{{ vault_nextserwewusik_address }}"
 firewalld_internal_sources: "{{ vault_firewalld_internal_sources }}"
 

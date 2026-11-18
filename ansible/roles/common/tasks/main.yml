@@ -10,7 +10,20 @@
   community.general.timezone:
     name: "{{ common_timezone }}"
 
-- name: Install dnf-automatic
-  ansible.builtin.dnf:
-    name: dnf-automatic
+- name: Configure static IP
+  community.general.nmcli:
+    conn_name: enp1s0 ## change to actuall interface name
+    ifname: enp1s0
+    type: ethernet
+    ip4: "{{ common_static_ip }}"
+    gw4: "{{ common_default_gateway }}"
+    dns4:
+      - 8.8.8.8
+      - 8.8.4.4
     state: present
+    autoconnect: yes
+
+- name: Update system
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest

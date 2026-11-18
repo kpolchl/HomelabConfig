@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT-0
+---
+home_asistant_user: home_asistant
+home_asistant_data_dir: /srv/home_asistant/config
+home_asistant_version: stable
+home_asistant_image: "ghcr.io/home-assistant/home-assistant:{{ home_asistant_version }}"
+home_asistant_port: 8123
+home_asistant_timezone: Europe/Warsaw

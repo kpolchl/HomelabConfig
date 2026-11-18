@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT-0
+---
+- name: Reload Home asistant user systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+    scope: user
+  become: true
+  become_user: "{{ home_asistant_user }}"
+  environment: "{{ home_asistant_runtime_env }}"
+
+- name: Restart Home asistant
+  ansible.builtin.systemd_service:
+    name: "{{ item }}.service"
+    scope: user
+    state: restarted
+  loop:
+    - home_asistant-server
+  become: true
+  become_user: "{{ home_asistant_user }}"
+  environment: "{{ home_asistant_runtime_env }}"

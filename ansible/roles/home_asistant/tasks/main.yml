@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: MIT-0
+---
+- name: Create the home_asistant user
+  ansible.builtin.user:
+    name: "{{ home_asistant_user }}"
+    shell: /bin/bash
+    create_home: true
+    comment: Home Assistant rootless containers
+  register: home_asistant_account
+
+- name: Confirm subordinate ID ranges were allocated
+  ansible.builtin.command: "grep -q '^{{ home_asistant_user }}:' {{ item }}"
+  loop:
+    - /etc/subuid
+    - /etc/subgid
+  changed_when: false
+
+- name: Enable linger so the user's services start at boot
+  ansible.builtin.command: "loginctl enable-linger {{ home_asistant_user }}"
+  args:
+    creates: "/var/lib/systemd/linger/{{ home_asistant_user }}"
+
+- name: Wait for the user runtime directory
+  ansible.builtin.wait_for:
+    path: "/run/user/{{ home_asistant_account.uid }}"
+    timeout: 30
+
+- name: Remember the environment user-scope systemd needs
+  ansible.builtin.set_fact:
+    home_asistant_runtime_env:
+      XDG_RUNTIME_DIR: "/run/user/{{ home_asistant_account.uid }}"
+      DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ home_asistant_account.uid }}/bus"
+
+- name: Create the Home Assistant config directory
+  ansible.builtin.file:
+    path: "{{ home_asistant_data_dir }}"
+    state: directory
+    owner: "{{ home_asistant_user }}"
+    group: "{{ home_asistant_user }}"
+    mode: "0750"
+
+- name: Create config directories, each owned by the user
+  ansible.builtin.file:
+    path: "{{ home_asistant_account.home }}/{{ item }}"
+    state: directory
+    owner: "{{ home_asistant_user }}"
+    group: "{{ home_asistant_user }}"
+    mode: "0755"
+  loop:
+    - .config
+    - .config/containers
+    - .config/containers/systemd
+
+- name: Render the Home Assistant environment file
+  ansible.builtin.template:
+    src: home_asistant.env.j2
+    dest: "{{ home_asistant_account.home }}/.config/home_asistant.env"
+    owner: "{{ home_asistant_user }}"
+    group: "{{ home_asistant_user }}"
+    mode: "0640"
+  notify:
+    - Reload Home asistant user systemd
+    - Restart Home asistant
+
+- name: Render the Quadlet files
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ home_asistant_account.home }}/.config/containers/systemd/{{ item }}"
+    owner: "{{ home_asistant_user }}"
+    group: "{{ home_asistant_user }}"
+    mode: "0644"
+  loop:
+    - home_asistant.pod
+    - home_asistant-server.container
+  notify:
+    - Reload Home asistant user systemd
+    - Restart Home asistant
+
+- name: Apply pending handlers before starting services
+  ansible.builtin.meta: flush_handlers
+
+- name: Start the Home Assistant services
+  ansible.builtin.systemd_service:
+    name: "{{ item }}.service"
+    scope: user
+    state: started
+  loop:
+    - home_asistant-server
+  become: true
+  become_user: "{{ home_asistant_user }}"
+  environment: "{{ home_asistant_runtime_env }}"
+  register: home_asistant_start
+  retries: 5
+  delay: 5
+  until: home_asistant_start is succeeded

@@ -8,5 +8,6 @@
     - cockpit
     - immich
     - wcs_studio
-    - cloudflared
+    - home_asistant
+    # - cloudflared
     # - github-runner

@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT-0
+---
+galaxy_info:
+  author: paranoidppl
+  description: Deploy Home Assistant as a rootless Podman Quadlet service
+  license: MIT
+  min_ansible_version: "2.15"
+  galaxy_tags:
+    - homeassistant
+    - podman
+    - quadlet
+
+dependencies: []

@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: MIT-0
+---
+- name: Get WcsStudio user's UID
+  ansible.builtin.command:
+    cmd: "id -u {{ wcs_studio_user }}"
+  register: wcs_studio_uid
+  changed_when: false
+
+- name: Set user systemd environment
+  ansible.builtin.set_fact:
+    wcs_studio_runtime_env:
+      XDG_RUNTIME_DIR: "/run/user/{{ wcs_studio_uid.stdout }}"
+      DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ wcs_studio_uid.stdout }}/bus"
+
+- name: Copy backup to the server
+  ansible.builtin.copy:
+    src: "{{ wcs_studio_backup_src }}"
+    dest: "{{ wcs_studio_account.home | default('/home/' ~ wcs_studio_user) }}/.config/restore.sql"
+    owner: "{{ wcs_studio_user }}"
+    group: "{{ wcs_studio_user }}"
+    mode: "0600"
+  register: wcs_studio_backup
+
+- name: Restore WcsStudio database
+  block:
+
+    - name: Ensure PostgreSQL is running
+      ansible.builtin.systemd_service:
+        name: wcs_studio-postgres.service
+        scope: user
+        state: started
+
+    - name: Stop WcsStudio application
+      ansible.builtin.systemd_service:
+        name: wcs_studio-server.service
+        scope: user
+        state: stopped
+
+    - name: Drop existing database
+      ansible.builtin.command:
+        cmd: >-
+          podman exec db dropdb
+          --if-exists
+          --force
+          -U {{ wcs_studio_db_username }}
+          --maintenance-db=postgres
+          {{ wcs_studio_db_name }}
+
+    - name: Create empty database
+      ansible.builtin.command:
+        cmd: >-
+          podman exec db createdb
+          -U {{ wcs_studio_db_username }}
+          -O {{ wcs_studio_db_username }}
+          {{ wcs_studio_db_name }}
+
+    - name: Import SQL backup
+      ansible.builtin.shell:
+        cmd: >-
+          podman exec -i db psql
+          -v ON_ERROR_STOP=1
+          -U {{ wcs_studio_db_username }}
+          -d {{ wcs_studio_db_name }}
+          < {{ (wcs_studio_account.home | default('/home/' ~ wcs_studio_user)) }}/.config/restore.sql
+      changed_when: true
+
+    - name: Verify restored database
+      ansible.builtin.command:
+        cmd: >-
+          podman exec db psql
+          -U {{ wcs_studio_db_username }}
+          -d {{ wcs_studio_db_name }}
+          -tAc "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public';"
+      register: wcs_studio_restored_tables
+      changed_when: false
+      failed_when: (wcs_studio_restored_tables.stdout | trim | int) == 0
+
+    - name: Start WcsStudio application
+      ansible.builtin.systemd_service:
+        name: wcs_studio-server.service
+        scope: user
+        state: started
+
+  become: true
+  become_user: "{{ wcs_studio_user }}"
+  environment: "{{ wcs_studio_runtime_env }}"

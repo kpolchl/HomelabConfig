@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
+## Added
+- wcs_studio db restore task
+
 ## [1.1.0] - 2026-11-18
 
 ## Added

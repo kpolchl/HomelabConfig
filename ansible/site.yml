@@ -9,5 +9,4 @@
     - immich
     - wcs_studio
     - home_asistant
-    # - cloudflared
-    # - github-runner
+    - cloudflared

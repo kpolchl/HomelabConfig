@@ -14,28 +14,28 @@
 locals {
   services = {
     immich = {
-      subdomain     = "immichdev"
+      subdomain     = "immich"
       service       = "http://host.containers.internal:2283"
       app_type      = "self_hosted"
       no_tls_verify = false
       access        = false
     }
     wcsstudio = {
-      subdomain     = "wcsstudiodev"
+      subdomain     = "wcsstudio"
       service       = "http://host.containers.internal:4000"
       app_type      = "self_hosted"
       no_tls_verify = false
       access        = false
     }
     cockpit = {
-      subdomain     = "cockpitdev"
+      subdomain     = "cockpit"
       service       = "https://host.containers.internal:9090"
       app_type      = "self_hosted"
       no_tls_verify = true
       access        = true
     }
     ssh = {
-      subdomain     = "sshdev"
+      subdomain     = "ssh"
       service       = "ssh://host.containers.internal:22"
       app_type      = "ssh"
       no_tls_verify = false

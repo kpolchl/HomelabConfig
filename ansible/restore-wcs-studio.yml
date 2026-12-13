@@ -1,0 +1,13 @@
+---
+- name: Restore WcsStudio database
+  hosts: serwewusik
+  become: true
+
+  vars:
+    wcs_studio_backup_src: "./roles/wcs_studio/backups/wcs_studio_dump.sql"
+
+  tasks:
+    - name: Restore WcsStudio database
+      ansible.builtin.include_role:
+        name: wcs_studio
+        tasks_from: restore

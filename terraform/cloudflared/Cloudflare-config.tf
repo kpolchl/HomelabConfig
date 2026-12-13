@@ -132,21 +132,42 @@ resource "cloudflare_zero_trust_access_application" "service" {
     }
   }
 
-  policies = [
-    merge(
+  policies = concat(
+    [
+      merge(
+        {
+          name       = "Allow ${each.key}"
+          decision   = "allow"
+          precedence = 1
+          include    = local.access_include
+        },
+        each.value.app_type == "ssh" ? {
+          connection_rules = {
+            ssh = {
+              usernames = var.cloudflare_ssh_usernames
+            }
+          }
+        } : {}
+      )
+    ],
+    each.value.app_type == "ssh" && length(var.cloudflare_access_service_token_ids) > 0 ? [
       {
-        name       = "Allow ${each.key}"
-        decision   = "allow"
-        precedence = 1
-        include    = local.access_include
-      },
-      each.value.app_type == "ssh" ? {
+        name       = "Allow ${each.key} service tokens"
+        decision   = "non_identity"
+        precedence = 2
+        include = [
+          for token_id in var.cloudflare_access_service_token_ids : {
+            service_token = {
+              token_id = token_id
+            }
+          }
+        ]
         connection_rules = {
           ssh = {
             usernames = var.cloudflare_ssh_usernames
           }
         }
-      } : {}
-    )
-  ]
+      }
+    ] : []
+  )
 }

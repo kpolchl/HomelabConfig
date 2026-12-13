@@ -73,3 +73,9 @@ variable "cloudflare_ssh_usernames" {
   type        = list(string)
   default     = ["root"]
 }
+
+variable "cloudflare_access_service_token_ids" {
+  description = "Optional list of Cloudflare Access Service Token UUIDs allowed to connect over SSH (e.g. for CI/CD). Leave empty to disable."
+  type        = list(string)
+  default     = []
+}

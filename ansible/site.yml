@@ -7,6 +7,7 @@
     - firewalld
     - cockpit
     - immich
-    - wcs_studio
+    - role: wcs_studio
+      tags: wcs_studio
     - home_asistant
     - cloudflared

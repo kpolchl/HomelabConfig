@@ -7,10 +7,11 @@ cloudflare_email      = "you@example.com"
 cloudflare_tunnel_name = "homelab"
 
 # Optional
-# cloudflare_access_email_domain = "example.com"
-# cloudflare_access_emails       = ["you@example.com"]
-# cloudflare_access_enabled      = true
-# cloudflare_ssh_usernames       = ["root"]
+# cloudflare_access_email_domain       = "example.com"
+# cloudflare_access_emails             = ["you@example.com"]
+# cloudflare_access_enabled            = true
+# cloudflare_ssh_usernames             = ["root"]
+# cloudflare_access_service_token_ids  = ["REPLACE_WITH_SERVICE_TOKEN_UUID"]
 
 # GitHub identity provider (Zero Trust > Integrations > Identity providers).
 # cloudflare_github_idp_id = "REPLACE_WITH_GITHUB_IDP_ID"

@@ -51,12 +51,13 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           curl -fsSL -o cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
           sudo install -m 755 cloudflared /usr/local/bin/cloudflared
-          printf 'Host %s\n  ProxyCommand cloudflared access ssh --hostname %%h\n' "$SSH_HOST" > ~/.ssh/config
+          printf 'Host %s\n  IdentityFile ~/.ssh/id_ed25519\n  IdentitiesOnly yes\n  ProxyCommand cloudflared access ssh --hostname %%h\n' "$SSH_HOST" > ~/.ssh/config
 
       - name: Run playbook
         working-directory: ansible

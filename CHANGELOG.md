@@ -9,17 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.2.0] - 2026-12-13
 
-## Added
+### Added
 - wcs_studio db restore task
 
 ## [1.1.0] - 2026-11-18
 
-## Added
+### Added
 - static ip configuration
 - homelab local service
 - wcsStudio loads db backup on initialization
 
 ## [1.0.0] - 2026-11-09
 
-## Added 
+### Added 
 - initial commit
